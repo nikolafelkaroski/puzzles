@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Puzzle answers</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mut:#555;--line:#111;--wall:#777;--soft:#eee}
+@media(prefers-color-scheme:dark){:root{--bg:#151515;--ink:#eee;--mut:#aaa;--line:#ccc;--wall:#666;--soft:#2a2a2a}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:460px;padding:24px 16px 48px;background:var(--bg);color:var(--ink);font:17px/1.45 Georgia,serif}
+h1{font-size:28px;line-height:1.15;margin:0}p{margin:6px 0 20px;color:var(--mut)}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{padding:16px 0;font-size:20px;font-weight:700;cursor:pointer}summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.in{padding:0 0 20px}.g{display:grid;width:100%;max-width:340px;border:2px solid var(--line)}
+.g span{aspect-ratio:1;display:grid;place-items:center;font:600 18px/1 system-ui,sans-serif;border:.5px solid var(--mut)}.g .w{background:var(--wall)}.g .x{border-color:transparent}.cw{border:0}.cw span{border:1px solid var(--line)}
+ol{margin:0 0 14px;padding-left:22px}
+</style></head><body><h1>Puzzle answers</h1><p id="d"></p><main id="m"></main>
+<script>
+// Everything needed is in the part of the link after "#". Nothing is loaded or sent.
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)e.setAttribute(x,a[x]);e.append(...k);return e};
+const grid=(n,cells,c="")=>{const g=h("div",{class:"g "+c,style:`grid-template-columns:repeat(${n},1fr)`});cells.forEach(([t,k])=>g.append(h("span",k?{class:k}:{},t)));return g};
+const sec=(t,...b)=>document.getElementById("m").append(h("details",{},h("summary",{},t),h("div",{class:"in"},...b)));
+function show(){
+  const m=document.getElementById("m");m.replaceChildren();
+  try{
+    const [d,s,b,w,x]=decodeURIComponent(location.hash.slice(1)).split("_");
+    if(!/^\d{8}$/.test(d)||!x)throw 0;
+    document.getElementById("d").textContent=new Date(Date.UTC(+d.slice(0,4),d.slice(4,6)-1,+d.slice(6))).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})+". Tap a puzzle to see its answer.";
+    sec("Eight stars",grid(8,[...s].flatMap(c=>[...Array(8)].map((_,i)=>[i==c-1?"★":""]))));
+    sec("Winding words",h("ol",{},...w.split(".").map(t=>h("li",{},t.toLowerCase()))));
+    const bits=[...b].map(c=>parseInt(c,16).toString(2).padStart(4,"0")).join("");
+    sec("Sun and moon",grid(8,[...bits].map(v=>[v=="1"?"○":"☾"])));
+    const n=10,g=Array(n*n).fill(null),li={A:[],D:[]};
+    x.split(".").forEach(t=>{const r=+t[0],c=+t[1],k=t[2];[...t.slice(3)].forEach((l,i)=>g[(r+(k=="D"?i:0))*n+c+(k=="A"?i:0)]=l)});
+    sec("Crossword",grid(n,g.map(l=>l?[l]:["","x"]),"cw"));
+  }catch(e){document.getElementById("d").textContent=location.hash.length>1?"This link is incomplete. Try scanning the code again.":"Scan the code on your puzzle page to see its answers.";}
+}
+addEventListener("hashchange",show);show();
+</script></body></html>
