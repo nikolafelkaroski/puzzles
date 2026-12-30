@@ -7,7 +7,7 @@ h1{font-size:28px;line-height:1.15;margin:0}p{margin:6px 0 20px;color:var(--mut)
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
 summary{padding:16px 0;font-size:20px;font-weight:700;cursor:pointer}summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .in{padding:0 0 20px}.g{display:grid;width:100%;max-width:340px;border:2px solid var(--line)}
-.g span{aspect-ratio:1;display:grid;place-items:center;font:600 18px/1 system-ui,sans-serif;border:.5px solid var(--mut)}.g .w{background:var(--wall)}.g .x{border-color:transparent}.cw{border:0}.cw span{border:1px solid var(--line)}.sm span{font-size:15px}
+.g span{aspect-ratio:1;display:grid;place-items:center;font:600 18px/1 system-ui,sans-serif;border:.5px solid var(--mut)}.g .w{background:var(--wall)}.g .x{border-color:transparent}.cw{border:0}.cw span{border:1px solid var(--line)}.sm span{font-size:15px}.g .r{border-right:2.5px solid var(--line)}.g .b{border-bottom:2.5px solid var(--line)}
 ol{margin:0 0 14px;padding-left:22px}
 </style></head><body><h1>Puzzle answers</h1><p id="d"></p><main id="m"></main>
 <script>
@@ -32,6 +32,7 @@ function show(){
     sec("Winding words",h("ol",{},...w.split(".").map(t=>h("li",{},t.toLowerCase()))));
     const bits=[...b].map(c=>parseInt(c,16).toString(2).padStart(4,"0")).join("");
     sec("Sun and moon",grid(8,[...bits].map(v=>[v=="1"?"○":"☾"])));
+    if(/^[1-6]{36}$/.test(x)){sec("Mini sudoku",grid(6,[...x].map((v,i)=>[v,(i%6==2?"r ":"")+((i/6|0)%2==1&&i<30?"b":"")])));return}
     const n=10,g=Array(n*n).fill(null),li={A:[],D:[]};
     x.split(".").forEach(t=>{const r=+t[0],c=+t[1],k=t[2];[...t.slice(3)].forEach((l,i)=>g[(r+(k=="D"?i:0))*n+c+(k=="A"?i:0)]=l)});
     sec("Crossword",grid(n,g.map(l=>l?[l]:["","x"]),"cw"));
