@@ -7,7 +7,7 @@ h1{font-size:28px;line-height:1.15;margin:0}p{margin:6px 0 20px;color:var(--mut)
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
 summary{padding:16px 0;font-size:20px;font-weight:700;cursor:pointer}summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .in{padding:0 0 20px}.g{display:grid;width:100%;max-width:340px;border:2px solid var(--line)}
-.g span{aspect-ratio:1;display:grid;place-items:center;font:600 18px/1 system-ui,sans-serif;border:.5px solid var(--mut)}.g .w{background:var(--wall)}.g .x{border-color:transparent}.cw{border:0}.cw span{border:1px solid var(--line)}
+.g span{aspect-ratio:1;display:grid;place-items:center;font:600 18px/1 system-ui,sans-serif;border:.5px solid var(--mut)}.g .w{background:var(--wall)}.g .x{border-color:transparent}.cw{border:0}.cw span{border:1px solid var(--line)}.sm span{font-size:15px}
 ol{margin:0 0 14px;padding-left:22px}
 </style></head><body><h1>Puzzle answers</h1><p id="d"></p><main id="m"></main>
 <script>
@@ -18,9 +18,16 @@ const sec=(t,...b)=>document.getElementById("m").append(h("details",{},h("summar
 function show(){
   const m=document.getElementById("m");m.replaceChildren();
   try{
-    const [d,s,b,w,x]=decodeURIComponent(location.hash.slice(1)).split("_");
+    const parts=decodeURIComponent(location.hash.slice(1)).split("_"),four=parts[0][0]=="X";
+    const [d,s,b,w,x]=four?[parts[0].slice(1),"","","",parts[4]]:parts;
     if(!/^\d{8}$/.test(d)||!x)throw 0;
     document.getElementById("d").textContent=new Date(Date.UTC(+d.slice(0,4),d.slice(4,6)-1,+d.slice(6))).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})+". Tap a puzzle to see its answer.";
+    if(four){
+      // crossword page: one text per puzzle, row by row, "-" is a black square
+      ["Warm-up","Easy","Medium","Hard"].forEach((name,i)=>{const t=parts[i+1],n=Math.sqrt(t.length);if(n%1)throw 0;
+        sec(`${i+1}. ${name}`,grid(n,[...t].map(l=>l=="-"?["","w"]:[l]),"cw"+(n>9?" sm":"")))});
+      return;
+    }
     sec("Eight stars",grid(8,[...s].flatMap(c=>[...Array(8)].map((_,i)=>[i==c-1?"★":""]))));
     sec("Winding words",h("ol",{},...w.split(".").map(t=>h("li",{},t.toLowerCase()))));
     const bits=[...b].map(c=>parseInt(c,16).toString(2).padStart(4,"0")).join("");
